@@ -49,3 +49,7 @@ next-env.d.ts
 
 # vitest
 /.vitest/
+
+# claude code
+CLAUDE.local.md
+.claude/settings.local.json

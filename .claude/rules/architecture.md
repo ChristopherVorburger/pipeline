@@ -1,3 +1,8 @@
+---
+paths:
+  - "src/**"
+---
+
 # Architecture : interdits entre couches
 
 Valables partout dans `src`, quel que soit le dossier touché (`src/lib`, `src/proxy.ts`, nouveau dossier…).
