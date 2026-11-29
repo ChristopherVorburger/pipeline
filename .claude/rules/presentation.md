@@ -1,6 +1,6 @@
 ---
 paths:
-  - "src/app/**/*.{ts,tsx}"
+  - "src/app/**/*.{ts,tsx,css}"
   - "src/components/**/*.{ts,tsx}"
 ---
 
@@ -30,5 +30,10 @@ grep -rnE "<(button|input|select|textarea)\b" src/app src/components --include=*
 ```
 
 Ensuite :
+
 - `pnpm test --run`, `pnpm lint` et `pnpm build` passent ;
 - l'écran s'affiche correctement en clair et en sombre (sélecteur en haut à droite).
+
+## Candidats hook
+
+- Les greps « couleurs en dur » et « HTML brut » → hook Claude après Edit|Write.

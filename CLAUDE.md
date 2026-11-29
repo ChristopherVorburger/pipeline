@@ -25,6 +25,7 @@ Gestionnaire : **pnpm** uniquement (`packageManager: pnpm@12.18.0`).
 - Next.js 16 (App Router, code sous `src/app`), React 19, TypeScript, alias `@/*` → `src/*`.
 - Tailwind CSS 4 : pas de `tailwind.config`, la config et les tokens de thème sont dans `src/app/globals.css`.
 - shadcn style `base-nova` : les composants reposent sur `@base-ui/react` (pas Radix), et `cn` vient du paquet npm `cn` (pas `clsx` + `tailwind-merge`). Ajouter un composant : `pnpm dlx shadcn@latest add <nom>`, il arrive dans `src/components/ui`.
+- Base : SQLite en local, Turso en production.
 
 ## Architecture visée (INTENT.md)
 
