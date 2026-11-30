@@ -1,7 +1,15 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(gh issue list *)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
     "deny": [
-      "Bash(rm *)"
+      "Bash(rm *)",
+      "Read(.env*)",
+      "Read(!.env.example)"
     ]
   }
 }
