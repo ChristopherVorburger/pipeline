@@ -6,7 +6,7 @@ case "$fichier" in
   *) exit 0 ;;
 esac
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 1
-if ! sortie=$(pnpm exec eslint "$fichier" 2>&1); then
+if ! sortie=$(pnpm exec eslint --max-warnings 0 --no-warn-ignored "$fichier" 2>&1); then
   echo "Lint en échec sur $fichier :" >&2
   echo "$sortie" >&2
   exit 2
