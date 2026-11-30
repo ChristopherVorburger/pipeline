@@ -42,3 +42,4 @@ Gestionnaire : **pnpm** uniquement (`packageManager: pnpm@12.18.0`).
 ## Décisions
 
 - Les décisions d'architecture sont dans docs/decisions/. Lis l'ADR concerné avant de changer une brique.
+- Utilise Context7 dès que tu as besoin de la doc d'une librairie ou d'une API.
