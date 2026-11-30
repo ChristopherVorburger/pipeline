@@ -9,7 +9,6 @@ Accès à la base sous `src/data`.
 
 ## Règles
 
-- Client SQLite en local, Turso en production.
 - Elle expose des interfaces de repository et leurs implémentations. Le reste de l'app ne dépend que des interfaces.
 - Aucune règle métier : pas de « 7 jours » ni de logique d'étape dans les requêtes. Le service calcule, par exemple une date limite, et la passe au repository en paramètre.
 - C'est ici qu'on choisit l'implémentation (en mémoire, SQLite ou Turso). Changer de base ne modifie que `src/data`, plus les dépendances et `.env.example`.
@@ -29,3 +28,7 @@ git ls-files | grep -E "\.env($|\.)|\.db" | grep -v "\.env\.example$"
 ```
 
 Après un changement de base, `git diff --stat` ne doit montrer que `src/data/`, `package.json`, `pnpm-lock.yaml` et `.env.example`.
+
+## Candidats hook
+
+- Le check « aucun secret ni base suivi par git » → hook git avant commit.

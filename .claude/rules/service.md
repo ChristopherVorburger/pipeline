@@ -34,6 +34,13 @@ for f in $(find src/services -name '*.ts' ! -name '*.test.ts'); do [ -f "${f%.ts
 
 # Aucun import de React ni de Next.js (ne doit rien afficher)
 grep -rnE "\b(import|from)\b.*['\"](react|next)(/|['\"])" src/services
+
+# Pas de new Date() dans les services, hors tests (ne doit rien afficher)
+grep -rnE "new Date\(\)" src/services --include=*.ts | grep -v "\.test\.ts"
 ```
 
 Pour le « test avant le code » : dans la session, le test a été lancé et vu en échec avant que l'implémentation soit écrite. On montre la sortie rouge, puis la sortie verte, à la revue.
+
+## Candidats hook
+
+- `pnpm test --run` → hook git avant commit.
