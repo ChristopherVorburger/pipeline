@@ -127,6 +127,22 @@ describe("ContactDetailsForm", () => {
     expect(isChecked("Morgon 2022")).toBe(false)
   })
 
+  it("signale un commentaire trop long renvoyé par l'action et garde la saisie", async () => {
+    const action = vi.fn(async (): Promise<ContactDetailsFormState> => ({
+      errors: { comment: "Le commentaire ne peut pas dépasser 5000 caractères." },
+      values: { comment: "Trop long" },
+    }))
+    render(<ContactDetailsForm catalog={catalog} contact={contact} action={action} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }))
+
+    const message = await screen.findByText("Le commentaire ne peut pas dépasser 5000 caractères.")
+    const input = screen.getByLabelText("Commentaire") as HTMLInputElement
+    expect(input.getAttribute("aria-invalid")).toBe("true")
+    expect(input.getAttribute("aria-describedby")).toBe(message.id)
+    expect(input.value).toBe("Trop long")
+  })
+
   it("affiche l'erreur de formulaire renvoyée par l'action", async () => {
     const action = vi.fn(async (): Promise<ContactDetailsFormState> => ({
       formError: "Le formulaire contient des valeurs invalides.",

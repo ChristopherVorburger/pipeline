@@ -200,6 +200,36 @@ describe("addContact", () => {
   })
 })
 
+describe("addContact · limites de taille", () => {
+  const FIELDS = [
+    ["lastName", "Le nom ne peut pas dépasser 100 caractères.", 100],
+    ["firstName", "Le prénom ne peut pas dépasser 100 caractères.", 100],
+    ["restaurant", "Le restaurant ne peut pas dépasser 200 caractères.", 200],
+  ] as const
+
+  it.each(FIELDS)("accepte %s à la limite, espaces autour non comptés", async (field, _message, max) => {
+    const repository = createFakeRepository()
+    const value = "a".repeat(max)
+
+    const result = await addContact({ lastName: "Durand", restaurant: "Le Comptoir", [field]: ` ${value} ` }, repository)
+
+    expect(result.ok).toBe(true)
+    expect(repository.add).toHaveBeenCalledWith(expect.objectContaining({ [field]: value }))
+  })
+
+  it.each(FIELDS)("refuse %s au-delà de la limite, sans rien enregistrer", async (field, message, max) => {
+    const repository = createFakeRepository()
+
+    const result = await addContact(
+      { lastName: "Durand", restaurant: "Le Comptoir", [field]: "a".repeat(max + 1) },
+      repository,
+    )
+
+    expect(result).toEqual({ ok: false, errors: { [field]: message } })
+    expect(repository.add).not.toHaveBeenCalled()
+  })
+})
+
 describe("getContact", () => {
   it("renvoie le contact correspondant à l'id", async () => {
     const contact = durand({ winesTasted: [MORGON] })
@@ -385,6 +415,56 @@ describe("updateContactDetails · vins dégustés", () => {
     const result = await updateContactDetails(DURAND_ID, { wineIds: [MORGON.id, "abc"] }, NOW, repository)
 
     expect(result).toEqual({ ok: false, reason: "invalid", errors: { wineIds: "Un vin coché est invalide." } })
+    expect(repository.update).not.toHaveBeenCalled()
+  })
+})
+
+describe("updateContactDetails · limites de taille", () => {
+  it("accepte un commentaire de 5000 caractères, espaces autour non comptés", async () => {
+    const repository = createFakeRepository([durand()])
+    const comment = "a".repeat(5000)
+
+    const result = await updateContactDetails(DURAND_ID, { comment: ` ${comment} ` }, NOW, repository)
+
+    expect(result).toMatchObject({ ok: true, contact: { comment } })
+  })
+
+  it("refuse un commentaire de 5001 caractères, sans rien enregistrer", async () => {
+    const repository = createFakeRepository([durand()])
+
+    const result = await updateContactDetails(DURAND_ID, { comment: "a".repeat(5001) }, NOW, repository)
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: { comment: "Le commentaire ne peut pas dépasser 5000 caractères." },
+    })
+    expect(repository.update).not.toHaveBeenCalled()
+  })
+
+  it("accepte 200 vins cochés", async () => {
+    const repository = createFakeRepository([durand()])
+    const wineIds = Array.from({ length: 200 }, () => crypto.randomUUID())
+
+    const result = await updateContactDetails(DURAND_ID, { wineIds }, NOW, repository)
+
+    expect(result.ok).toBe(true)
+    expect(repository.update).toHaveBeenCalledWith(DURAND_ID, expect.objectContaining({ wineIds }))
+  })
+
+  it.each([
+    ["distincts", Array.from({ length: 201 }, () => crypto.randomUUID())],
+    ["en double", Array.from({ length: 201 }, () => MORGON.id)],
+  ])("refuse 201 vins cochés %s, sans rien enregistrer", async (_case, wineIds) => {
+    const repository = createFakeRepository([durand()])
+
+    const result = await updateContactDetails(DURAND_ID, { wineIds }, NOW, repository)
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: { wineIds: "Un contact ne peut pas avoir plus de 200 vins cochés." },
+    })
     expect(repository.update).not.toHaveBeenCalled()
   })
 })

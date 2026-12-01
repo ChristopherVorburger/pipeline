@@ -139,6 +139,7 @@ export function ContactDetailsForm({ contact, catalog, action }: ContactDetailsF
     channel: contact.channel ?? "",
   }
   const dateError = state.errors?.lastVisitDate
+  const commentError = state.errors?.comment
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
@@ -184,7 +185,18 @@ export function ContactDetailsForm({ contact, catalog, action }: ContactDetailsF
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="contact-comment">Commentaire</Label>
-        <Textarea id="contact-comment" name="comment" defaultValue={values.comment} />
+        <Textarea
+          id="contact-comment"
+          name="comment"
+          defaultValue={values.comment}
+          aria-invalid={commentError ? true : undefined}
+          aria-describedby={commentError ? "contact-comment-erreur" : undefined}
+        />
+        {commentError && (
+          <p id="contact-comment-erreur" className="text-sm text-destructive">
+            {commentError}
+          </p>
+        )}
       </div>
       {state.formError && (
         <p role="alert" className="text-sm text-destructive">
