@@ -28,12 +28,22 @@ export type AddWineResult =
   | { ok: false; reason: "notFound" }
   | { ok: false; reason: "invalid"; errors: CatalogEntryErrors }
 
-const requiredName = (message: string) =>
-  z.object({ name: z.string({ error: message }).trim().min(1, message) })
+const NAME_MAX_LENGTH = 200
 
-const domainSchema = requiredName("Le nom du domaine est obligatoire.")
+const requiredName = (field: string) => {
+  const message = `${field} est obligatoire.`
+  return z.object({
+    name: z
+      .string({ error: message })
+      .trim()
+      .min(1, message)
+      .max(NAME_MAX_LENGTH, `${field} ne peut pas dépasser ${NAME_MAX_LENGTH} caractères.`),
+  })
+}
 
-const wineSchema = requiredName("Le nom du vin est obligatoire.")
+const domainSchema = requiredName("Le nom du domaine")
+
+const wineSchema = requiredName("Le nom du vin")
 
 const domainId = z.uuid()
 

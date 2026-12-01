@@ -26,6 +26,7 @@ export type ContactInput = {
 
 export type ContactErrors = {
   lastName?: string
+  firstName?: string
   restaurant?: string
 }
 
@@ -43,6 +44,7 @@ export type ContactDetailsInput = {
 
 export type ContactDetailsErrors = {
   wineIds?: string
+  comment?: string
   lastVisitDate?: string
   interlocutor?: string
   channel?: string
@@ -96,12 +98,28 @@ const TIME_ZONE = "Europe/Paris"
 
 const FOLLOW_UP_AFTER_DAYS = 7
 
-const requiredText = (message: string) => z.string({ error: message }).trim().min(1, message)
+const NAME_MAX_LENGTH = 100
+
+const RESTAURANT_MAX_LENGTH = 200
+
+const COMMENT_MAX_LENGTH = 5000
+
+const MAX_TASTED_WINES = 200
+
+const tooLong = (field: string, max: number) => `${field} ne peut pas dépasser ${max} caractères.`
+
+const requiredText = (field: string, max: number) => {
+  const message = `${field} est obligatoire.`
+  return z.string({ error: message }).trim().min(1, message).max(max, tooLong(field, max))
+}
 
 const optionalText = z
   .string()
   .optional()
   .transform((value) => value?.trim() || null)
+
+const limitedOptionalText = (field: string, max: number) =>
+  optionalText.pipe(z.string().max(max, tooLong(field, max)).nullable())
 
 const contactId = z.uuid()
 
@@ -109,18 +127,19 @@ const optionalChoice = <T extends string>(values: readonly [T, ...T[]], message:
   optionalText.pipe(z.enum(values, { error: message }).nullable())
 
 const newContactSchema = z.object({
-  lastName: requiredText("Le nom est obligatoire."),
-  firstName: optionalText,
-  restaurant: requiredText("Le restaurant est obligatoire."),
+  lastName: requiredText("Le nom", NAME_MAX_LENGTH),
+  firstName: limitedOptionalText("Le prénom", NAME_MAX_LENGTH),
+  restaurant: requiredText("Le restaurant", RESTAURANT_MAX_LENGTH),
 })
 
 function contactDetailsSchema(now: Date) {
   return z.object({
     wineIds: z
       .array(z.uuid({ error: "Un vin coché est invalide." }), { error: "Un vin coché est invalide." })
+      .max(MAX_TASTED_WINES, `Un contact ne peut pas avoir plus de ${MAX_TASTED_WINES} vins cochés.`)
       .default([])
       .transform((ids) => [...new Set(ids)]),
-    comment: optionalText,
+    comment: limitedOptionalText("Le commentaire", COMMENT_MAX_LENGTH),
     lastVisitDate: optionalText
       .pipe(z.iso.date({ error: "La date de visite est invalide." }).nullable())
       .refine((date) => date === null || date <= todayIn(TIME_ZONE, now), {

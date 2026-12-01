@@ -76,6 +76,25 @@ describe("addDomain", () => {
   })
 })
 
+describe("addDomain · limite de taille", () => {
+  it("accepte un nom de 200 caractères, espaces autour non comptés", async () => {
+    const repository = createFakeRepository()
+
+    expect((await addDomain({ name: ` ${"a".repeat(200)} ` }, repository)).ok).toBe(true)
+    expect(repository.addDomain).toHaveBeenCalledWith("a".repeat(200))
+  })
+
+  it("refuse un nom de 201 caractères, sans rien enregistrer", async () => {
+    const repository = createFakeRepository()
+
+    expect(await addDomain({ name: "a".repeat(201) }, repository)).toEqual({
+      ok: false,
+      errors: { name: "Le nom du domaine ne peut pas dépasser 200 caractères." },
+    })
+    expect(repository.addDomain).not.toHaveBeenCalled()
+  })
+})
+
 describe("addWine", () => {
   it("ajoute un vin au domaine en enlevant les espaces autour du nom", async () => {
     const repository = createFakeRepository([dupont])
@@ -124,6 +143,26 @@ describe("addWine", () => {
     expect(await addWine("0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", { name: "Chablis" }, repository)).toEqual({
       ok: false,
       reason: "notFound",
+    })
+    expect(repository.addWine).not.toHaveBeenCalled()
+  })
+})
+
+describe("addWine · limite de taille", () => {
+  it("accepte un nom de 200 caractères, espaces autour non comptés", async () => {
+    const repository = createFakeRepository([dupont])
+
+    expect((await addWine(DOMAIN_ID, { name: ` ${"a".repeat(200)} ` }, repository)).ok).toBe(true)
+    expect(repository.addWine).toHaveBeenCalledWith(DOMAIN_ID, "a".repeat(200))
+  })
+
+  it("refuse un nom de 201 caractères, sans rien enregistrer", async () => {
+    const repository = createFakeRepository([dupont])
+
+    expect(await addWine(DOMAIN_ID, { name: "a".repeat(201) }, repository)).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: { name: "Le nom du vin ne peut pas dépasser 200 caractères." },
     })
     expect(repository.addWine).not.toHaveBeenCalled()
   })

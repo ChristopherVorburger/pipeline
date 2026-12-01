@@ -43,6 +43,22 @@ describe("ContactForm", () => {
     expect((screen.getByLabelText("Nom") as HTMLInputElement).value).toBe("Durand")
   })
 
+  it("signale un prénom trop long renvoyé par l'action et garde la saisie", async () => {
+    const action = vi.fn(async (): Promise<ContactFormState> => ({
+      errors: { firstName: "Le prénom ne peut pas dépasser 100 caractères." },
+      values: { firstName: "Trop long" },
+    }))
+    render(<ContactForm action={action} />)
+
+    fireEvent.click(screen.getByRole("button", { name: "Ajouter" }))
+
+    const message = await screen.findByText("Le prénom ne peut pas dépasser 100 caractères.")
+    const input = screen.getByLabelText("Prénom") as HTMLInputElement
+    expect(input.getAttribute("aria-invalid")).toBe("true")
+    expect(input.getAttribute("aria-describedby")).toBe(message.id)
+    expect(input.value).toBe("Trop long")
+  })
+
   it("affiche l'erreur de formulaire renvoyée par l'action", async () => {
     const action = vi.fn(async (): Promise<ContactFormState> => ({
       formError: "Le formulaire contient des valeurs invalides.",

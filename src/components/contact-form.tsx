@@ -53,7 +53,12 @@ export function ContactForm({ action }: ContactFormProps) {
     <form action={formAction} noValidate className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <Field name="lastName" label="Nom" defaultValue={state.values?.lastName} error={state.errors?.lastName} />
-        <Field name="firstName" label="Prénom" defaultValue={state.values?.firstName} />
+        <Field
+          name="firstName"
+          label="Prénom"
+          defaultValue={state.values?.firstName}
+          error={state.errors?.firstName}
+        />
         <Field
           name="restaurant"
           label="Restaurant"
