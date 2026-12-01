@@ -1,7 +1,33 @@
 {
   "permissions": {
-    "deny": [
-      "Bash(rm *)"
+    "allow": ["Bash(gh issue list *)"],
+    "ask": ["Bash(git push *)"],
+    "deny": ["Bash(rm *)", "Read(.env*)", "Read(!.env.example)"]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-apres-modif.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "notify-send \"Claude Code Pipeline\" \"Terminé\""
+          }
+        ]
+      }
     ]
+  },
+  "worktree": {
+    "baseRef": "head"
   }
 }
