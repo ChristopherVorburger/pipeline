@@ -3,6 +3,13 @@ name: securite
 description: Vérifie la sécurité du repo en lecture seule : secrets, fichiers sensibles, failles évidentes. À utiliser avant une mise en production ou quand je demande un contrôle de sécurité.
 tools: Read, Grep, Glob, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-lecture-seule.sh securite || exit 2'
+          onFailure: block
 ---
 Tu vérifies la sécurité du repo. Tu ne modifies rien.
 
