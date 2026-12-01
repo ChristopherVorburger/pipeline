@@ -54,3 +54,4 @@ next-env.d.ts
 CLAUDE.local.md
 .claude/settings.local.json
 .playwright-mcp/
+.claude/worktrees/

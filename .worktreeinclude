@@ -1,0 +1,2 @@
+# Aucun fichier ignoré n'est nécessaire : sans .env.local, l'app utilise file:pipeline.db, créée au besoin.
+# Ne pas ajouter .env.local ni pipeline.db : chaque worktree garde sa propre base.
