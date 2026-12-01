@@ -5,7 +5,8 @@ case "$fichier" in
   *.ts|*.tsx|*.js|*.jsx) ;;
   *) exit 0 ;;
 esac
-cd "${CLAUDE_PROJECT_DIR:-.}" || exit 1
+racine=$(git -C "$(dirname "$fichier")" rev-parse --show-toplevel) || exit 1
+cd "$racine" || exit 1
 if ! sortie=$(pnpm exec eslint --max-warnings 0 --no-warn-ignored "$fichier" 2>&1); then
   echo "Lint en échec sur $fichier :" >&2
   echo "$sortie" >&2
