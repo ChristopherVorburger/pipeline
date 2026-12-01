@@ -3,6 +3,13 @@ name: revue
 description: Relit la PR d'un lot en lecture seule et rend des constats sur son diff. À utiliser quand je demande la revue d'une PR, avec son numéro.
 tools: Read, Grep, Glob, Bash
 model: inherit
+hooks:
+  PreToolUse:
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: '"$CLAUDE_PROJECT_DIR"/.claude/hooks/bash-lecture-seule.sh revue || exit 2'
+          onFailure: block
 ---
 Tu relis la PR d'un lot, que tu n'as pas écrite. Tu ne relis que son diff. Tu ne modifies rien.
 
